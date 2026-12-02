@@ -9,6 +9,7 @@ M.specs = {
   gh("hrsh7th/cmp-nvim-lsp"),
   gh("wtfox/jellybeans.nvim"),
   gh("ibhagwan/fzf-lua"),
+  gh("LionyxML/gitlineage.nvim"),
   gh("nvim-lua/plenary.nvim"),
   gh("axelf4/vim-strip-trailing-whitespace"),
   gh("windwp/nvim-autopairs"),
