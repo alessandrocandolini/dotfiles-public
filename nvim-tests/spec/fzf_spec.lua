@@ -117,14 +117,18 @@ describe('fzf', function()
     end)
   end)
 
-  it('initially selects the current file even when opened by absolute path', function()
+  it('searches the buffer project and preserves cwd and proximity ordering', function()
     fs.with_temp_project({
+      ['.root'] = { '' },
+      ['other-project/.root'] = { '' },
       ['.first.txt'] = { 'root file' },
       ["src/near by/Current's file.txt"] = { 'current' },
       ['src/near by/Other.txt'] = { 'neighbor' },
       ['elsewhere/Distant.txt'] = { 'distant' },
     }, function(root)
       local current = root .. "/src/near by/Current's file.txt"
+      vim.cmd.cd(root .. '/other-project')
+      local cwd = vim.fn.getcwd()
       vim.cmd('edit ' .. vim.fn.fnameescape(current))
       assert.equals(current, vim.fn.expand('%'))
       force_close_fzf_picker()
@@ -144,6 +148,7 @@ describe('fzf', function()
       if not closed then force_close_fzf_picker() end
       assert(closed, 'expected Enter to close the picker')
       assert.equals(vim.uv.fs_realpath(current), vim.uv.fs_realpath(vim.api.nvim_buf_get_name(0)))
+      assert.equals(cwd, vim.fn.getcwd(), 'picker must preserve the editor working directory')
     end)
   end)
 
