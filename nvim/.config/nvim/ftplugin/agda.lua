@@ -17,7 +17,7 @@ vim.keymap.set("n", "<leader>s", "<Cmd>CornelisSolve<CR>", opts)
 vim.keymap.set("n", "<leader>n", "<Cmd>CornelisNormalize<CR>", opts)
 vim.keymap.set("n", "<leader>a", "<Cmd>CornelisAuto<CR>", opts)
 
-vim.keymap.set("n", "gd", "<Cmd>CornelisGoToDefinition<CR>", opts)
+vim.keymap.set("n", "grd", "<Cmd>CornelisGoToDefinition<CR>", opts)
 vim.keymap.set("n", "[/", "<Cmd>CornelisPrevGoal<CR>", opts)
 vim.keymap.set("n", "]/", "<Cmd>CornelisNextGoal<CR>", opts)
 
