@@ -1,5 +1,21 @@
 local M = {}
 
+local function picker_context()
+  local cwd = vim.fn.resolve(vim.fn.getcwd())
+  local file, dir
+  if vim.bo.filetype == "oil" then
+    dir = require("oil").get_current_dir()
+    dir = dir and vim.fn.resolve(dir)
+  elseif vim.bo.buftype == "" and vim.api.nvim_buf_get_name(0) ~= "" then
+    file = vim.fn.resolve(vim.api.nvim_buf_get_name(0))
+    dir = vim.fs.dirname(file)
+  end
+
+  -- Resolve from the buffer, without changing the editor's working directory.
+  -- A .git file also marks a worktree; .root allows an explicit project boundary.
+  return (dir and vim.fs.root(dir, { ".git", ".root", ".hg", ".svn" })) or cwd, file
+end
+
 local function open_selection(selected, opts)
   local actions = require("fzf-lua.actions")
 
@@ -78,13 +94,14 @@ function M.setup()
 
   local function find_files(resume)
     local cmd = 'fd --color=never --hidden --type f --type l --type d --exclude .git'
-    local base = vim.fn.fnamemodify(vim.fn.expand('%'), ':h:.:S')
-    if base ~= '.' then
-      -- Match fd's relative paths, including directory aliases such as /tmp on macOS.
-      local file = vim.fn.resolve(vim.fn.expand('%:p:h')) .. '/' .. vim.fn.expand('%:t')
-      cmd = cmd .. (" | proximity-sort %s"):format(vim.fn.shellescape(vim.fn.fnamemodify(file, ':.')))
+    local cwd, file = picker_context()
+    local relative = file and vim.fs.relpath(cwd, file)
+    if relative and vim.fs.dirname(file) ~= cwd then
+      -- fd and proximity-sort must use paths relative to the same picker root.
+      cmd = cmd .. (" | proximity-sort %s"):format(vim.fn.shellescape(relative))
     end
     fzf.files({
+      cwd = cwd,
       cmd = cmd,
       resume = resume,
       actions = {
@@ -99,13 +116,14 @@ function M.setup()
 
   vim.keymap.set("n", "<C-p>", function() find_files(false) end, { silent = true, desc = "Find files" })
   vim.keymap.set("n", "<Leader>p", function() find_files(true) end, { silent = true, desc = "Resume file search" })
-  vim.keymap.set("n", "<Leader>f", fzf.live_grep, { silent = true, desc = "Search project (live grep)" })
+  vim.keymap.set("n", "<Leader>f", function()
+    fzf.live_grep({ cwd = picker_context() })
+  end, { silent = true, desc = "Search project (live grep)" })
 
   local function search_word_under_cursor()
     local w = vim.fn.expand("<cword>")
     if w and w ~= "" then
-      -- fzf.grep_cword()
-      fzf.live_grep({ search = vim.fn.expand("<cword>") })
+      fzf.live_grep({ cwd = picker_context(), search = w })
     end
   end
 

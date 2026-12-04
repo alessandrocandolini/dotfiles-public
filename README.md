@@ -82,16 +82,12 @@ From the repository root, update the lockfiles and rebuild:
 
 ```bash
 make nix-update
-sudo darwin-rebuild switch --option accept-flake-config true --flake ./nix-darwin#this-mac
+sudo darwin-rebuild switch --flake ./nix-darwin#this-mac
 ```
 
 `make nix-update` updates both the `nix-darwin` and `nvim-tests` lockfiles.
 `darwin-rebuild switch` builds the configured packages, including the local Codex
 package, before activating the system; a separate `nix build` is optional.
-
-Use `--option accept-flake-config true` with `darwin-rebuild` to accept the
-flake's binary-cache settings. The shorthand `--accept-flake-config` works with
-`nix build`, but this version of `darwin-rebuild` rejects it as an unknown option.
 
 ## Keep Makefile up to date
 
