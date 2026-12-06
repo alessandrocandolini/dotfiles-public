@@ -41,7 +41,7 @@
       "src": "https://github.com/neovimhaskell/nvim-hs.vim"
     },
     "nvim-metals": {
-      "rev": "a4b20656bf1014404dd63bf9fd5f22fcc50fee52",
+      "rev": "6b63c1c43613bcd5434cc01b0425fe0b5c02ba7f",
       "src": "https://github.com/scalameta/nvim-metals"
     },
     "oil.nvim": {
