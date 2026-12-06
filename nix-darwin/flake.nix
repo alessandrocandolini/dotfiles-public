@@ -60,6 +60,7 @@
           certificatePath,
           enableJavaTruststore,
           homeModule,
+          allowedUnfreePackages ? [ ],
         }:
         darwin.lib.darwinSystem {
           inherit system;
@@ -68,6 +69,9 @@
             ./darwin-configuration.nix
             home-manager.darwinModules.home-manager
             {
+              nixpkgs.config.allowUnfreePredicate =
+                pkg: builtins.elem (nixpkgs.lib.getName pkg) allowedUnfreePackages;
+
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.users.${username} = {
@@ -89,6 +93,7 @@
         certificatePath = "/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt";
         enableJavaTruststore = false;
         homeModule = ./home-this-mac.nix;
+        allowedUnfreePackages = [ "1password-cli" ];
       };
 
       darwinConfigurations.alternative-mac = mkMac {
