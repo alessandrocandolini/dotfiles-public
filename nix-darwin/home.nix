@@ -59,6 +59,7 @@ let
   ];
 
   haskell = with pkgs; [
+    haskellPackages.eventlog2html
     haskellPackages.fast-tags
     (haskellPackages.hoogleWithPackages (p: [
       p.adjunctions
