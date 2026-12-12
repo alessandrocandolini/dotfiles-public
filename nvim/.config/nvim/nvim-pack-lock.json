@@ -21,7 +21,7 @@
       "src": "https://github.com/LionyxML/gitlineage.nvim"
     },
     "haskell-tools.nvim": {
-      "rev": "c8c62d5c252fb284bf58e9903d2ef1f2c83aed4d",
+      "rev": "92d458b2a8cd1b6b446d3eee90847befea69d36f",
       "src": "https://github.com/Mrcjkb/haskell-tools.nvim"
     },
     "jellybeans.nvim": {
@@ -45,7 +45,7 @@
       "src": "https://github.com/scalameta/nvim-metals"
     },
     "oil.nvim": {
-      "rev": "b01b38ee78db96404c139f6c8f50a44be55fe66e",
+      "rev": "a4f13bead0adbae0744ed8b9920144c9852e8a0f",
       "src": "https://github.com/stevearc/oil.nvim"
     },
     "plenary.nvim": {
