@@ -3,9 +3,7 @@
 
 This repository contains the configuration for my laptop and the tools I use regularly. It includes:
 
-* nix-darwin configuration
-  - a legacy setup in `nix/.nixpkgs/`, retained for older installations
-  - a newer setup based on *flakes* and *home-manager*
+* nix-darwin configuration based on *flakes* and *home-manager*, in `nix-darwin/`
 * Neovim configuration
 * Dotfiles 
 
