@@ -76,16 +76,20 @@ The flake-based setup lives in `nix-darwin/`. Its host definitions in
 [`flake.nix`](nix-darwin/flake.nix) specify machine-specific usernames; adjust
 these before using the configuration on another machine.
 
-From the repository root, update the lockfiles and rebuild:
+From the repository root, update the lockfiles and build without activating:
 
 ```bash
 make nix-update
+darwin-rebuild build --flake ./nix-darwin#this-mac
+```
+
+If the build succeeds, activate the configuration:
+
+```bash
 sudo darwin-rebuild switch --flake ./nix-darwin#this-mac
 ```
 
 `make nix-update` updates both the `nix-darwin` and `nvim-tests` lockfiles.
-`darwin-rebuild switch` builds the configured packages, including the local Codex
-package, before activating the system; a separate `nix build` is optional.
 
 ## Keep Makefile up to date
 
