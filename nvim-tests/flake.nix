@@ -2,7 +2,7 @@
   description = "Neovim test shell (nightly + external CLI dependencies)";
 
   inputs = {
-    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.05-darwin";
+    nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-26.11";
     # Keep the nightly's upstream dependency pins so its binaries match Cachix.
     neovim-nightly-overlay.url = "github:nix-community/neovim-nightly-overlay";
   };
