@@ -21,7 +21,7 @@
       "src": "https://github.com/LionyxML/gitlineage.nvim"
     },
     "haskell-tools.nvim": {
-      "rev": "ac8b81d58968ac6baefd4f84f4a968b0a1642148",
+      "rev": "52a5f0a3835123d02e0946ddf24834d41ce4b7e9",
       "src": "https://github.com/Mrcjkb/haskell-tools.nvim"
     },
     "jellybeans.nvim": {
