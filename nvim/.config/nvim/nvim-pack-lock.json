@@ -21,7 +21,7 @@
       "src": "https://github.com/LionyxML/gitlineage.nvim"
     },
     "haskell-tools.nvim": {
-      "rev": "ac8b81d58968ac6baefd4f84f4a968b0a1642148",
+      "rev": "2d0ee262650e8ef13780c50ae36232a0ecaa3bb7",
       "src": "https://github.com/Mrcjkb/haskell-tools.nvim"
     },
     "jellybeans.nvim": {
@@ -29,7 +29,7 @@
       "src": "https://github.com/wtfox/jellybeans.nvim"
     },
     "nvim-autopairs": {
-      "rev": "3172f40c16563db871a58f20d205c710ad782311",
+      "rev": "f44225babc62e66ab77e4a9ab3af5223cbe518e4",
       "src": "https://github.com/windwp/nvim-autopairs"
     },
     "nvim-cmp": {
