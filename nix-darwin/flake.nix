@@ -24,7 +24,7 @@
 
     neovim-nightly-overlay = {
       url = "github:nix-community/neovim-nightly-overlay";
-      # inputs.nixpkgs.follows = "nixpkgs"; # disabled for better upstream compatibility (eg, libghostty-vt) but this way multiple revisions coexist
+      inputs.nixpkgs.follows = "nixpkgs-fast";
     };
 
     rust-overlay = {
