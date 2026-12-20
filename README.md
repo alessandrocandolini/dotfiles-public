@@ -97,7 +97,7 @@ sudo darwin-rebuild switch --flake ./nix-darwin#this-mac
 When adding a new target, remember to update the list of targets in the Makefile.
 ## Why --no-folding?
 
-* For dotfiles placed directly in $HOME (e.g., `.bashrc`, `.gitconfig`), the `--no-folding` flag is redundant and can be omitted.
+* For dotfiles placed directly in $HOME (e.g., `.bashrc`), the `--no-folding` flag is redundant and can be omitted.
 * For configurations that reside in nested directories where there might be other files that we don't necessarily wanna track in git (e.g., `~/.config/`), always use `--no-folding` to prevent stow from creating a symlink to the entire folder instead of linking individual files, and the content of that folder to become part of this repo.
 
 ## stow-global-ignore
@@ -106,4 +106,5 @@ By default, stow creates symbolic links for all files except those matching patt
 
 This repository includes a predefined `.stow-global-ignore file`, which can be installed via stow.
 
-Note: `.gitignore` is excluded by default. If you intend to apply stow git, ensure your `.stow-global-ignore` file does not exclude gitignore. You can use the one provided in this repository.
+The `gitconfig` package links Git's global configuration and ignore rules to
+`~/.config/git/config` and `~/.config/git/ignore`. Run `make gitconfig` to install both.
