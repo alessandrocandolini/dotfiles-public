@@ -36,7 +36,7 @@ end
 -- No statusline by default
 vim.opt.laststatus = 0
 
--- Autoreload file changes outside nvim
+-- Enabled by default. Neovim 0.13+ uses filesystem events to reload unmodified buffers.
 vim.opt.autoread = true
 
 -- Do not add empty newline at EOF
@@ -129,14 +129,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
     vim.hl.hl_op({ timeout = 150 })
   end,
   desc = "highlight yanked text"
-})
-
--- Enable autoread and set up checking triggers
-local autoread_group = vim.api.nvim_create_augroup("UserAutoReadChecktime", { clear = true })
-vim.api.nvim_create_autocmd({ "FocusGained", "BufEnter" }, {
-  group = autoread_group,
-  command = "if mode() != 'c' | checktime | endif",
-  pattern = "*",
 })
 
 -- Load Lua setup
