@@ -61,7 +61,7 @@ if [ -n "$EDITOR" ]; then
 fi
 
 # =============================================================================
-# SAFE ALIAS
+# ALIASES
 # =============================================================================
 
 alias rm='/bin/rm -i -v'
@@ -80,11 +80,6 @@ fi
 
 # https://github.com/openai/codex/issues/14601
 alias codex='codex --profile local'
-
-# Rg config
-if [ -f "$HOME/.config/ripgrep/config" ]; then
-  export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
-fi
 
 # =============================================================================
 # LaTeX 2e (for legacy projects, now i use nix)
@@ -187,16 +182,20 @@ if [ -f "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" ]; then
 fi
 
 # =============================================================================
-# FZF (fuzzy search in history)
+# FZF/RG
 # =============================================================================
 if command -v fzf >/dev/null; then
-  if command -v fzf-share >/dev/null; then
-    source "$(fzf-share)/key-bindings.bash"
-    source "$(fzf-share)/completion.bash"
-  fi
-  if command -v rg > /dev/null; then
+  eval "$(fzf --bash)"
+
+  if command -v rg >/dev/null; then
+    # Only relevant when using fzf directly, not for bash history
     export FZF_DEFAULT_COMMAND='rg --files --follow --hidden'
   fi
+fi
+
+# Rg config
+if [ -f "$HOME/.config/ripgrep/config" ]; then
+  export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 fi
 
 # =============================================================================
