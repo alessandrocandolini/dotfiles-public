@@ -1,4 +1,3 @@
-
 # This file is the User-wide .bashrc file for interactive bash(1) shells.
 # Author: alessandro candolini
 # Email: alessandro.candolini@gmail.com
@@ -11,19 +10,19 @@ if [ -z "$HOME" ]; then
   export HOME=~
 fi
 
-# Set UTF-8 support
+# Set UTF-8 support (originally added in 2016 for AWS compatibility)
 if [ -z "$LC_ALL" ]; then
   export LC_ALL="en_US.UTF-8"
 fi
 
-# Load system-wise bashrc (if existing)
-if [ -f /etc/bashrc ]; then
-  . /etc/bashrc
+# Load system-wide Bash configuration
+if [ -r /etc/bashrc ]; then
+  source /etc/bashrc
 fi
 
-# macOS updates can replace /etc/bashrc and drop nix-darwin's setup; load nix-darwin's copy directly when that happens
-if [ -z "$__NIX_DARWIN_SET_ENVIRONMENT_DONE" ] && [ -e /etc/static/bashrc ]; then
-  . /etc/static/bashrc
+# mac OS updates can replace the symlink managed by nix-darwin, in such case let's source the nix-darwin one independently
+if [[ -r /etc/static/bashrc && ! /etc/bashrc -ef /etc/static/bashrc ]]; then
+  source /etc/static/bashrc
 fi
 
 if [ -f /etc/nix/ca-bundle.pem ]; then
@@ -34,23 +33,32 @@ fi
 ulimit -Sn 8192
 
 # Trim the working directory path (this option is ignored in bash < 4)
-PROMPT_DIRTRIM=3
+# Starship handles bash prompt, and PROMPT_DIRTRIM is unnecessary
+# PROMPT_DIRTRIM=3
 
-# Bash prompt
-# DO not export PS1 when defining it: https://unix.stackexchange.com/questions/247585/to-export-or-not-to-export-bash-ps1-variable
-# PS1="\h:\W \u\$ "
+# Legacy Bash prompt (Starship handles bash prompt now)
+# DO not export PS1 when defining it: https://unix.stackexchange.com/questions/247585/to-export-or-not-to-export-bash-ps1-variable
+# PS1="\h:\w \u\$ "
 
 # Remove sound
 bind 'set bell-style none'
 
-# Use bash as default on MACOS
+# Suppress the macOS warning about zsh being the default shell
 # https://support.apple.com/en-us/HT208050
 export BASH_SILENCE_DEPRECATION_WARNING=1
 
-# Set default editor to nvim for both shell (EDITOR) and Git (GIT_EDITOR)
+# Prefer neovim or vim for shell (if available)
+if type -P nvim >/dev/null; then
+  export EDITOR="nvim -u NONE -i NONE"
+elif type -P vim >/dev/null; then
+  export EDITOR="vim -u NONE -i NONE"
+fi
+
+# Prefer neovim or vim for git editing too, and be explicit about it
 # https://git-scm.com/docs/git-var#Documentation/git-var.txt-GITEDITOR
-export EDITOR="nvim -u NONE -i NONE"
-export GIT_EDITOR="$EDITOR"
+if [ -n "$EDITOR" ]; then
+  export GIT_EDITOR="$EDITOR"
+fi
 
 # =============================================================================
 # SAFE ALIAS
@@ -60,15 +68,23 @@ alias rm='/bin/rm -i -v'
 alias cp='/bin/cp -i -v'
 alias mv='/bin/mv -i -v'
 alias mkdir='/bin/mkdir -v'
-# export LSCOLORS='Exfxcxdxbxegedabagacadah'
-# alias ls='/bin/ls -GFh'
-alias ls='eza --classify=always'
+
+if type -P eza >/dev/null; then
+  alias ls='eza --classify=always'
+elif [[ $(command ls --version 2>/dev/null) == *"GNU coreutils"* ]]; then
+  alias ls='ls --color=auto -Fh'
+elif [[ $OSTYPE == darwin* && $(type -P ls) -ef /bin/ls ]]; then
+  export LSCOLORS='Exfxcxdxbxegedabagacadah'
+  alias ls='/bin/ls -GFh'
+fi
 
 # https://github.com/openai/codex/issues/14601
 alias codex='codex --profile local'
 
 # Rg config
-export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
+if [ -f "$HOME/.config/ripgrep/config" ]; then
+  export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
+fi
 
 # =============================================================================
 # LaTeX 2e (for legacy projects, now i use nix)
@@ -113,6 +129,7 @@ fi
 # =============================================================================
 
 # git autocompletion
+# nix-darwin should create a symbolic link to the bash autocompletion script, if not you can download it manually:
 # Source: wget https://raw.githubusercontent.com/git/git/master/contrib/completion/git-completion.bash -O .git-completion.bash
 # curl https://raw.githubusercontent.com/git/git/master/contrib/completion/git-completion.bash -o .git-completion.bash
 if [ -f "$HOME/.git-completion.bash" ]; then
@@ -161,14 +178,12 @@ export PATH="$PATH:$HOME/bin"
 export PATH="$PATH:$HOME/.local/bin"
 
 # =============================================================================
-# NIX added by Nix installer
+# Home Manager session variables (nix-darwin)
 # =============================================================================
+# Home Manager doesn't manage Bash here, so we load its session variables
+# explicitly to set JAVA_HOME and the zlib build paths defined in home.nix.
 if [ -f "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" ]; then
   source "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"
-elif [ -f "$HOME/.local/state/nix/profiles/profile/etc/profile.d/hm-session-vars.sh" ]; then
-  source "$HOME/.local/state/nix/profiles/profile/etc/profile.d/hm-session-vars.sh"
-elif [ -f "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh" ]; then
-  source "$HOME/.nix-profile/etc/profile.d/hm-session-vars.sh"
 fi
 
 # =============================================================================
