@@ -69,6 +69,7 @@ let
 
   haskell = with pkgs; [
     pkgs.haskell.compiler.ghc9124
+    (lib.lowPrio pkgs.haskell.compiler.ghc9103)
     stack
     cabal-install
     (haskell-language-server.override {
