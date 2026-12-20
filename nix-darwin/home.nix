@@ -58,7 +58,12 @@ let
   ];
 
   # Build the tools with the same GHC we install in the profile.
-  haskellPackages = pkgs.haskell.packages.ghc9124;
+  haskellPackages = pkgs.haskell.packages.ghc9124.override {
+    overrides = _: prev: {
+      # On macOS, Cabal 3.18 needs a newer process than GHC 9.12.4 provides.
+      cabal-install = prev.cabal-install_3_14_2_0;
+    };
+  };
 
   # GHC 9.12.4 panics in lookupIdSubst when profiling ghcide's Core.Shake.
   # Its dependants need the same setting. Revisit when moving to GHC 9.12.5.
