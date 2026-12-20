@@ -58,6 +58,15 @@ let
   ];
 
   haskell = with pkgs; [
+    pkgs.haskell.compiler.ghc9124
+    stack
+    cabal-install
+    (haskell-language-server.override {
+      supportedGhcVersions = [
+        "9124"
+        "9103"
+      ];
+    })
     haskellPackages.eventlog2html
     haskellPackages.fast-tags
     (haskellPackages.hoogleWithPackages (p: [
