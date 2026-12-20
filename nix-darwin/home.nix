@@ -14,11 +14,13 @@ let
     ripgrep
     fd
     git
+    gh
     delta
     awscli2
     unzip
     pigz # multicore gz
     curl
+    tmux
     starship
     coreutils
     zlib
@@ -31,13 +33,8 @@ let
     eza
     docker_29
     docker-compose
-  ];
-
-  fastMovingCli = with fast; [
     colima
     mactop
-    gh
-    tmux
   ];
 
   nvim = [ inputs.neovim-nightly-overlay.packages.${pkgs.stdenv.hostPlatform.system}.default ];
@@ -165,7 +162,7 @@ in
 {
   home.stateVersion = "25.05";
 
-  home.packages = cli ++ fastMovingCli ++ nvim ++ scala ++ haskell ++ lsp ++ rust ++ llm;
+  home.packages = cli ++ nvim ++ scala ++ haskell ++ lsp ++ rust ++ llm;
 
   programs.bash.enable = false;
   home.file.".git-completion.bash".source = "${pkgs.git}/share/bash-completion/completions/git";
