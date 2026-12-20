@@ -102,9 +102,6 @@ When adding a new target, remember to update the list of targets in the Makefile
 
 ## stow-global-ignore
 
-By default, stow creates symbolic links for all files except those matching patterns specified in `$HOME/.stow-global-ignore`.
-
-This repository includes a predefined `.stow-global-ignore file`, which can be installed via stow.
-
-The `gitconfig` package links Git's global configuration and ignore rules to
-`~/.config/git/config` and `~/.config/git/ignore`. Run `make gitconfig` to install both.
+By default, stow creates symbolic links for all files except those matching patterns specified in `~/.stow-global-ignore`.
+This repository used to include a custom `~/.stow-global-ignore` to remove `.gitignore` and `.gitmodules` from the stow default exclusions.
+Since migrating git configuration to XDG, the custom ignore list has become unnecessary.
