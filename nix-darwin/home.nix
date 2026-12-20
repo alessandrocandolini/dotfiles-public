@@ -57,9 +57,12 @@ let
     pkgs.async-profiler
   ];
 
+  # Build the tools with the same GHC we install in the profile.
+  haskellPackages = pkgs.haskell.packages.ghc9124;
+
   # GHC 9.12.4 panics in lookupIdSubst when profiling ghcide's Core.Shake.
   # Its dependants need the same setting. Revisit when moving to GHC 9.12.5.
-  hlsGhc9124 = pkgs.haskell.packages.ghc9124.override {
+  hlsGhc9124 = haskellPackages.override {
     overrides = _: prev: {
       ghcide = pkgs.haskell.lib.disableLibraryProfiling prev.ghcide;
       hls-test-utils = pkgs.haskell.lib.disableLibraryProfiling prev.hls-test-utils;
@@ -67,12 +70,12 @@ let
     };
   };
 
-  haskell = with pkgs; [
-    pkgs.haskell.compiler.ghc9124
+  haskell = [
+    haskellPackages.ghc
     (lib.lowPrio pkgs.haskell.compiler.ghc9103)
-    stack
-    cabal-install
-    (haskell-language-server.override {
+    haskellPackages.stack
+    haskellPackages.cabal-install
+    (pkgs.haskell-language-server.override {
       haskell = pkgs.haskell // {
         packages = pkgs.haskell.packages // {
           ghc9124 = hlsGhc9124;
