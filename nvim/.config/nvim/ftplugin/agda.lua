@@ -1,7 +1,6 @@
 -- vim.opt_local.laststatus = 2
 
 vim.cmd.packadd("vim-textobj-user")
-vim.cmd.packadd("nvim-hs.vim")
 vim.cmd.packadd("cornelis")
 
 vim.g.cornelis_split_location = "bottom"

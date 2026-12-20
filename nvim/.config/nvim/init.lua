@@ -4,7 +4,8 @@ vim.loader.enable()
 -- (Neovim is already 'nocompatible', but we keep intent explicit)
 vim.opt.compatible = false
 
--- Enable file detection, plugin, and indentation
+-- Include plugin filetype detectors (e.g. Cornelis for Agda).
+require("config.vimpack").setup()
 vim.cmd("filetype plugin indent on")
 
 -- Switch syntax highlighting on
@@ -133,7 +134,6 @@ vim.api.nvim_create_autocmd("TextYankPost", {
 
 -- Load Lua setup
 require("config.tags").setup()
-require("config.vimpack").setup()
 require("config.strip_trailing_whitespace").setup()
 require("config.diagnostics").setup()
 require("config.fzf").setup()

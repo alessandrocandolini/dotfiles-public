@@ -193,17 +193,5 @@ if command -v starship >/dev/null; then
   eval "$(starship init bash)"
 fi
 
-# =============================================================================
-# Haskell
-# =============================================================================
-macos_sdk_path=$(/usr/bin/xcrun --show-sdk-path)
-export C_INCLUDE_PATH="$macos_sdk_path/usr/include"
-export CPPFLAGS="-I$macos_sdk_path/usr/include"
-unset macos_sdk_path
-
-if [ -f "$HOME/.ghcup/env" ]; then
-   source "$HOME/.ghcup/env"
-fi
-
 # Colima
 export DOCKER_HOST="unix://$HOME/.colima/docker.sock"

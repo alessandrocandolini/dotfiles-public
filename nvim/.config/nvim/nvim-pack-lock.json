@@ -36,10 +36,6 @@
       "rev": "fe29aba4117227a6df637bc41e4b4fb4e98864a0",
       "src": "https://github.com/hrsh7th/nvim-cmp"
     },
-    "nvim-hs.vim": {
-      "rev": "d4a6b7278ae6a1fdc64e300c3ebc1e24719af342",
-      "src": "https://github.com/neovimhaskell/nvim-hs.vim"
-    },
     "nvim-metals": {
       "rev": "6b63c1c43613bcd5434cc01b0425fe0b5c02ba7f",
       "src": "https://github.com/scalameta/nvim-metals"
