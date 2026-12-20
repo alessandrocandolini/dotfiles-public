@@ -1,5 +1,4 @@
 {
-  config,
   pkgs,
   lib,
   inputs,
@@ -144,14 +143,11 @@ in
   home.packages = cli ++ fastMovingCli ++ nvim ++ scala ++ haskell ++ lsp ++ rust ++ llm;
 
   programs.bash.enable = false;
-  programs.starship.enable = true;
-  programs.git.enable = true;
-  home.file.".git-completion.bash".source =
-    "${config.programs.git.package}/share/bash-completion/completions/git";
+  home.file.".git-completion.bash".source = "${pkgs.git}/share/bash-completion/completions/git";
   home.sessionVariables = {
     JAVA_HOME = "${jdk25}/";
     PKG_CONFIG_PATH = "${
-      lib.makeSearchPathOutput "dev" "lib/pkgconfig" [ pkgs.zlib ]
+      lib.makeSearchPathOutput "dev" "share/pkgconfig" [ pkgs.zlib ]
     }:$PKG_CONFIG_PATH";
     CPATH = "${lib.makeSearchPathOutput "dev" "include" [ pkgs.zlib ]}:$CPATH";
     LIBRARY_PATH = "${lib.makeLibraryPath [ pkgs.zlib ]}:$LIBRARY_PATH";
