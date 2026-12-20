@@ -82,7 +82,7 @@ fi
 alias codex='codex --profile local'
 
 # =============================================================================
-# LaTeX 2e (for legacy projects, now i use nix)
+# LaTeX 2e (for super legacy machine, now i use nix)
 # =============================================================================
 # Rules:
 # * The // means that TeX programs will search recursively in that folder
@@ -94,10 +94,13 @@ if [ -d $HOME/canguro ]; then
   declare -x TEXINPUTS=.:$HOME/TeX/inputs:$HOME/canguro//:
   declare -x MFINPUTS=.:$HOME/TeX/inputs:$HOME/canguro//:
   declare -x MPINPUTS=.:$HOME/TeX/inputs:$HOME/canguro//:
-  declare -x BSTINPUTS=.:$HOME/TeX/imputs:$HOME/canguro//:
+  declare -x BSTINPUTS=.:$HOME/TeX/inputs:$HOME/canguro//:
   declare -x BIBINPUTS=.:$HOME/TeX/inputs:$HOME/canguro//:
 fi
-export TEXMFLOCAL=/usr/local/texlive/texmf-local:$TEXMFLOCAL
+
+if [ -d /usr/local/texlive/texmf-local ]; then
+  export TEXMFLOCAL=/usr/local/texlive/texmf-local:$TEXMFLOCAL
+fi
 
 # Before 2015, MacTeX created symbolic link /usr/texbin.
 # This changed in 2015 because El Capitan does not allow users to write
@@ -113,8 +116,8 @@ fi
 unset file_old
 unset file_new
 
-# add local asymotote modules (if any)
-if [ -d $HOME/.asy/node-4.0/modyles ]; then
+# add local asymptote modules (if any)
+if [ -d $HOME/.asy/node-4.0/modules ]; then
   export ASYMPTOTE_DIR=$HOME/.asy/node-4.0/modules/:$ASYMPTOTE_DIR
   export ASYMPTOTE_HOME=$ASYMPTOTE_DIR
 fi
