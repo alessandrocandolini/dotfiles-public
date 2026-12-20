@@ -7,11 +7,12 @@ This repository contains the configuration for my laptop and the tools I use reg
 * Neovim configuration
 * Dotfiles 
 
-Dotfiles and nvim configuration are managed using [stow](https://www.gnu.org/software/stow/). 
-This is a deliberate choice: I currently prefer not to manage them with Nix, though they live in this repository in case I decide to migrate them later.
+Dotfiles and nvim configuration are managed using [stow](https://www.gnu.org/software/stow/) instead of nix. 
+This is a deliberate choice: for now I prefer not to manage them with Nix so I can move away from Nix any time with minimal effort. 
+They all live in this repository should I decide to migrate more configuration to Nix in the future.
 
-My main development environment is macOS, and some configuration is macOS-specific (e.g., nix-darwin). Other parts (e.g. Neovim) should also work on Linux.
-Hereafter, the guide focuses only on installation on macOS.
+The configuration is intended to be used on macOS as that's my primary platform (e.g., nix-darwin) although some parts (e.g. Neovim) in principle should work on Linux too.
+Hereafter, the guide focuses only on macOS.
 
 See [bashrc.md](bashrc.md), [vimrc.md](vimrc.md), and [nix.md](nix.md) for more details about specific dotfiles.
 
