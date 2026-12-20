@@ -2,9 +2,6 @@
 # Author: alessandro candolini
 # Email: alessandro.candolini@gmail.com
 
-# =============================================================================
-# INIT
-# =============================================================================
 # Set home variable if not already defined
 if [ -z "$HOME" ]; then
   export HOME=~
@@ -20,28 +17,18 @@ if [ -r /etc/bashrc ]; then
   source /etc/bashrc
 fi
 
-# mac OS updates can replace the symlink managed by nix-darwin, in such case let's source the nix-darwin one independently
+# nix-darwin managed symlinks can be overridden by macOS updates. in such case, try to source the latest known location of the link destination
 if [[ -r /etc/static/bashrc && ! /etc/bashrc -ef /etc/static/bashrc ]]; then
   source /etc/static/bashrc
 fi
 
+# nix custom certificates
 if [ -f /etc/nix/ca-bundle.pem ]; then
   export NIX_SSL_CERT_FILE=/etc/nix/ca-bundle.pem
 fi
 
 # Allow more open files, sockets, and watchers for Neovim and language servers.
 ulimit -Sn 8192
-
-# Trim the working directory path (this option is ignored in bash < 4)
-# Starship handles bash prompt, and PROMPT_DIRTRIM is unnecessary
-# PROMPT_DIRTRIM=3
-
-# Legacy Bash prompt (Starship handles bash prompt now)
-# DO not export PS1 when defining it: https://unix.stackexchange.com/questions/247585/to-export-or-not-to-export-bash-ps1-variable
-# PS1="\h:\w \u\$ "
-
-# Remove sound
-bind 'set bell-style none'
 
 # Suppress the macOS warning about zsh being the default shell
 # https://support.apple.com/en-us/HT208050
@@ -60,15 +47,39 @@ if [ -n "$EDITOR" ]; then
   export GIT_EDITOR="$EDITOR"
 fi
 
+# Source Home Manager session variables (eg, JAVA_HOME)
+if [ -f "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" ]; then
+  source "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"
+fi
+
+# Add Homebrew path (if brew is installed, typically it's not as i only use nix)
+if [ -x /opt/homebrew/bin/brew ]; then
+  eval "$(/opt/homebrew/bin/brew shellenv)"
+fi
+
+# add $HOME/bin to path (used for binaries i add manually, if any)
+export PATH="$PATH:$HOME/bin"
+
+# haskell stack install installs under $HOME/.local
+export PATH="$PATH:$HOME/.local/bin"
+
 # =============================================================================
-# ALIASES
+# ONLY IF RUNNING INTERACTIVELY
 # =============================================================================
 
+# Early return if not running interactively
+[[ $- != *i* ]] && return
+
+# Remove sound
+bind 'set bell-style none'
+
+# Safe aliases
 alias rm='/bin/rm -i -v'
 alias cp='/bin/cp -i -v'
 alias mv='/bin/mv -i -v'
 alias mkdir='/bin/mkdir -v'
 
+# ls
 if type -P eza >/dev/null; then
   alias ls='eza --classify=always'
 elif [[ $(command ls --version 2>/dev/null) == *"GNU coreutils"* ]]; then
@@ -78,8 +89,30 @@ elif [[ $OSTYPE == darwin* && $(type -P ls) -ef /bin/ls ]]; then
   alias ls='/bin/ls -GFh'
 fi
 
-# https://github.com/openai/codex/issues/14601
+# Codex https://github.com/openai/codex/issues/14601
 alias codex='codex --profile local'
+
+# =============================================================================
+# ETERNAL BASH HISTORY
+# =============================================================================
+
+# Undocumented feature which sets the size to "unlimited".
+# http://stackoverflow.com/questions/9457233/unlimited-bash-history
+HISTFILESIZE=
+HISTSIZE=
+HISTTIMEFORMAT="[%F %T] "
+HISTCONTROL=ignoreboth
+
+# Change the file location because certain bash sessions truncate .bash_history file upon close.
+# http://superuser.com/questions/575479/bash-history-truncated-to-500-lines-on-each-login
+HISTFILE=~/.bash_eternal_history
+
+# Force prompt to write history after every command.
+# http://superuser.com/questions/20900/bash-history-loss
+PROMPT_COMMAND="history -a; $PROMPT_COMMAND"
+
+# append to the history file, don't overwrite it
+shopt -s histappend
 
 # =============================================================================
 # LaTeX 2e (for super legacy machine, now i use nix)
@@ -123,12 +156,11 @@ if [ -d $HOME/.asy/node-4.0/modules ]; then
 fi
 
 # =============================================================================
-# GIT and GH
+# TOOLS and AUTOCOMPLETION
 # =============================================================================
 
 # git autocompletion
 # nix-darwin should create a symbolic link to the bash autocompletion script, if not you can download it manually:
-# Source: wget https://raw.githubusercontent.com/git/git/master/contrib/completion/git-completion.bash -O .git-completion.bash
 # curl https://raw.githubusercontent.com/git/git/master/contrib/completion/git-completion.bash -o .git-completion.bash
 if [ -f "$HOME/.git-completion.bash" ]; then
    source "$HOME/.git-completion.bash"
@@ -142,68 +174,21 @@ if command -v delta >/dev/null; then
   eval "$(delta --generate-completion bash)"
 fi
 
-# =============================================================================
-# ETERNAL BASH HISTORY
-# =============================================================================
-
-# Undocumented feature which sets the size to "unlimited".
-# http://stackoverflow.com/questions/9457233/unlimited-bash-history
-HISTFILESIZE=
-HISTSIZE=
-HISTTIMEFORMAT="[%F %T] "
-HISTCONTROL=ignoreboth
-
-# Change the file location because certain bash sessions truncate .bash_history
-# file upon close.
-# http://superuser.com/questions/575479/bash-history-truncated-to-500-lines-on-each-login
-HISTFILE=~/.bash_eternal_history
-
-# Force prompt to write history after every command.
-# http://superuser.com/questions/20900/bash-history-loss
-PROMPT_COMMAND="history -a; $PROMPT_COMMAND"
-
-# append to the history file, don't overwrite it
-shopt -s histappend
-
-# =============================================================================
-# PATH
-# =============================================================================
-
-# add $HOME/bin to path (for local-wise installation purposes)
-export PATH="$PATH:$HOME/bin"
-
-# haskell stack install installs under $HOME/.local
-export PATH="$PATH:$HOME/.local/bin"
-
-# =============================================================================
-# Home Manager session variables (nix-darwin)
-# =============================================================================
-# Home Manager doesn't manage Bash here, so we load its session variables
-# explicitly to set JAVA_HOME and the zlib build paths defined in home.nix.
-if [ -f "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh" ]; then
-  source "/etc/profiles/per-user/$USER/etc/profile.d/hm-session-vars.sh"
-fi
-
-# =============================================================================
-# FZF/RG
-# =============================================================================
+# Fzf
 if command -v fzf >/dev/null; then
   eval "$(fzf --bash)"
-
   if command -v rg >/dev/null; then
     # Only relevant when using fzf directly, not for bash history
     export FZF_DEFAULT_COMMAND='rg --files --follow --hidden'
   fi
 fi
 
-# Rg config
+# Rg
 if [ -f "$HOME/.config/ripgrep/config" ]; then
   export RIPGREP_CONFIG_PATH="$HOME/.config/ripgrep/config"
 fi
 
-# =============================================================================
 # Starship
-# =============================================================================
 if command -v starship >/dev/null; then
   eval "$(starship init bash)"
 fi
@@ -220,12 +205,5 @@ if [ -f "$HOME/.ghcup/env" ]; then
    source "$HOME/.ghcup/env"
 fi
 
-# =============================================================================
 # Colima
-# =============================================================================
 export DOCKER_HOST="unix://$HOME/.colima/docker.sock"
-
-# Generate shell commands to init Homebrew environment (if installed, typically not as i only use nix)
-if [ -x /opt/homebrew/bin/brew ]; then
-  eval "$(/opt/homebrew/bin/brew shellenv)"
-fi
