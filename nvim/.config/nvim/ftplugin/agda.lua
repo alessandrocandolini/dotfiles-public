@@ -1,9 +1,9 @@
 -- vim.opt_local.laststatus = 2
 
 vim.cmd.packadd("vim-textobj-user")
-vim.cmd.packadd("nvim-hs.vim")
 vim.cmd.packadd("cornelis")
 
+vim.g.cornelis_use_global_binary = 1
 vim.g.cornelis_split_location = "bottom"
 
 local opts = { buffer = true, silent = true, noremap = true }

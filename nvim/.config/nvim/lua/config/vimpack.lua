@@ -21,11 +21,10 @@ M.specs = {
   gh("scalameta/nvim-metals", true),
   gh("Mrcjkb/haskell-tools.nvim", true),
   gh("kana/vim-textobj-user", true), -- required by cornelis
-  gh("neovimhaskell/nvim-hs.vim", true), -- required by cornelis
   gh("agda/cornelis", true),
 }
 
-M.build_hooks = { cornelis = { "sh", "-c", "stack build || true" } }
+M.build_hooks = {}
 
 local excluded = vim.split(vim.env.NVIM_PACK_EXCLUDE or "", ",", { trimempty = true })
 M.specs = vim.tbl_filter(function(spec)
