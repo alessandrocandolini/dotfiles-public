@@ -1,15 +1,10 @@
 {
-  lib,
   pkgs,
   username,
   certificatePath,
-  enableJavaTruststore,
   ...
 }:
 
-let
-  javaTruststore = import ./java-truststore.nix { inherit pkgs certificatePath; };
-in
 {
   nix = {
     enable = true;
@@ -49,16 +44,6 @@ in
 
   users.users.${username} = {
     home = "/Users/${username}";
-  };
-
-  nixpkgs.overlays = lib.optional enableJavaTruststore (
-    import ./java-certificate-overlay.nix { inherit certificatePath; }
-  );
-
-  system.build = lib.optionalAttrs enableJavaTruststore {
-    inherit javaTruststore;
-    javaTruststoreTests = import ./tests/java-truststore.nix { inherit pkgs; };
-    jdkWithCertificatesTests = import ./tests/jdk-with-certificates.nix { inherit pkgs; };
   };
 
   system.stateVersion = 6;

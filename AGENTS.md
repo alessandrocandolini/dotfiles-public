@@ -21,12 +21,20 @@
 - `nix-darwin/` is not a stow package; activate it using `darwin-rebuild switch --flake ./nix-darwin#<host>`.
 - For `llm-agents` pin updates intended to update Codex, do not rely on commit dates, PR titles, or "latest main" alone. Before recommending or running a rebuild, verify the pinned source's packaged Codex version directly, for example by reading `packages/codex/hashes.json` from the candidate `llm-agents.nix` revision and confirming `version` is the expected Codex version.
 
+## Nix toolchains
+
+- Give each toolchain its own `nix-darwin/toolchains/<name>.nix` file and import it explicitly in `toolchains/default.nix`. Each Reader declares the dependencies it uses and returns `packages` and optional `env`. `compose` combines Readers and rejects conflicting session variables. `local` scopes a dependency change to one Reader.
+- `nix-darwin/home.nix` selects the toolchains installed on both Macs. `nix-darwin/shells.nix` exposes shells independently. To keep a toolchain shell-only, leave it out of `development` in `home.nix` and retain its shell.
+- `dependenciesFor` in `nix-darwin/flake.nix` supplies the pinned packages. Hosts select their LLM clients and only `alternative-mac` decorates the JDK. JVM tools consume the same `jdk` dependency. The Java Reader installs it and exports `JAVA_HOME`.
+- `lsp` groups Bash, Nix, Lua and LaTeX tooling. Python stays shell-only with Basedpyright and Ruff.
+- Use `nix develop ./nix-darwin#<name>` for `java`, `scala`, `haskell`, `rust`, `lsp`, `python` or `llm`. To test untracked files without staging, use `nix develop --ignore-environment "path:$PWD/nix-darwin#<name>"`.
+
 ## Neovim
 
 - The real config lives in `nvim/.config/nvim`.
 - Plugin versions are locked in `nvim/.config/nvim/nvim-pack-lock.json`. Treat lockfile changes as intentional.
 - `make nvim-update` resolves plugin revisions into the lockfile in isolation; `make nvim-sync` applies locked revisions and build hooks. Startup only validates and loads prepared plugins; it does not install or update them. The CLI entrypoint is `scripts/nvim-pack.lua`, backed by `lua/config/vimpack.lua`.
-- The Scala Metals LSP server is installed by Nix: `fast.metals` in `nix-darwin/home.nix`, running on `jdk25`. `nvim/.config/nvim/lua/config/metals.lua` sets `cfg.settings.useGlobalExecutable = true`, so nvim-metals uses the `metals` on PATH and never downloads its own. To update Metals, update the `nixpkgs-fast` input in `nix-darwin/flake.lock` and run `darwin-rebuild switch`; do not use `:MetalsUpdate`.
+- Nix installs the Scala Metals LSP server from `fast.metals` in `nix-darwin/toolchains/scala.nix` with the host's JDK 25. `nvim/.config/nvim/lua/config/metals.lua` sets `cfg.settings.useGlobalExecutable = true`, so nvim-metals uses the `metals` on PATH and never downloads its own. To update Metals, update the `nixpkgs-fast` input in `nix-darwin/flake.lock` and run `darwin-rebuild switch`. Do not use `:MetalsUpdate`.
 - Neovim tests live in `nvim-tests/` and are part of the normal maintenance path for this repo.
 - `make nvim-test` is the canonical test command. It enters `./nvim-tests#default` and then runs the internal test suite.
 - The test shell isolates `HOME`, `XDG_DATA_HOME`, `XDG_STATE_HOME`, and `XDG_CACHE_HOME`. `XDG_CONFIG_HOME` deliberately points to the repo’s `nvim/.config`, so tests load the real config while keeping plugin installs and runtime state outside the repo.
