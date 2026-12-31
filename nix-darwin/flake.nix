@@ -47,27 +47,40 @@
       nixpkgs,
       darwin,
       home-manager,
-      neovim-nightly-overlay,
-      rust-overlay,
       ...
     }:
     let
       system = "aarch64-darwin";
 
+      dependenciesFor = pkgs: {
+        inherit pkgs;
+        fast = inputs.nixpkgs-fast.legacyPackages.${pkgs.stdenv.hostPlatform.system};
+        jdk = pkgs.jdk25;
+        rustPkgs = pkgs.extend inputs.rust-overlay.overlays.default;
+        llmAgents = inputs.llm-agents.packages.${pkgs.stdenv.hostPlatform.system};
+        agentopSrc = inputs.agentop;
+      };
+
       mkMac =
         {
           username,
           certificatePath,
-          enableJavaTruststore,
-          homeModule,
+          host,
           allowedUnfreePackages ? [ ],
         }:
         darwin.lib.darwinSystem {
           inherit system;
-          specialArgs = { inherit username certificatePath enableJavaTruststore; };
+          specialArgs = {
+            inherit
+              username
+              certificatePath
+              dependenciesFor
+              ;
+          };
           modules = [
             ./darwin-configuration.nix
             home-manager.darwinModules.home-manager
+            host
             {
               nixpkgs.config.allowUnfreePredicate =
                 pkg: builtins.elem (nixpkgs.lib.getName pkg) allowedUnfreePackages;
@@ -75,10 +88,6 @@
               home-manager.useGlobalPkgs = true;
               home-manager.useUserPackages = true;
               home-manager.users.${username} = {
-                imports = [
-                  ./home.nix
-                  homeModule
-                ];
                 home.username = username;
                 home.homeDirectory = "/Users/${username}";
                 _module.args = { inherit inputs; };
@@ -88,19 +97,21 @@
         };
     in
     {
+      devShells = nixpkgs.lib.genAttrs [ system "x86_64-linux" ] (
+        platform: import ./shells.nix (dependenciesFor nixpkgs.legacyPackages.${platform})
+      );
+
       darwinConfigurations.this-mac = mkMac {
         username = "alessandrocandolini";
         certificatePath = "/nix/var/nix/profiles/default/etc/ssl/certs/ca-bundle.crt";
-        enableJavaTruststore = false;
-        homeModule = ./home-this-mac.nix;
+        host = ./hosts/this-mac.nix;
         allowedUnfreePackages = [ "1password-cli" ];
       };
 
       darwinConfigurations.alternative-mac = mkMac {
         username = "acandolini";
         certificatePath = "/etc/nix/ca-bundle.pem";
-        enableJavaTruststore = true;
-        homeModule = ./home-alternative-mac.nix;
+        host = ./hosts/alternative-mac.nix;
       };
     };
 }
