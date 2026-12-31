@@ -13,7 +13,7 @@
       "src": "https://github.com/j-hui/fidget.nvim"
     },
     "fzf-lua": {
-      "rev": "eabc3960f3b6748f4d799ab7d5774538b5150f4c",
+      "rev": "14d424a8b8a1deae8fa85f2c19c75a01a09b9cb8",
       "src": "https://github.com/ibhagwan/fzf-lua"
     },
     "gitlineage.nvim": {
@@ -21,7 +21,7 @@
       "src": "https://github.com/LionyxML/gitlineage.nvim"
     },
     "haskell-tools.nvim": {
-      "rev": "2d0ee262650e8ef13780c50ae36232a0ecaa3bb7",
+      "rev": "fb36c4755c9d22ff1b3dc7f99ee51bdbb767f935",
       "src": "https://github.com/Mrcjkb/haskell-tools.nvim"
     },
     "jellybeans.nvim": {
