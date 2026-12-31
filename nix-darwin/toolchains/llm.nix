@@ -2,7 +2,6 @@
   rustPkgs,
   agentopSrc,
   llmAgents,
-  llmClients,
   ...
 }:
 
@@ -23,6 +22,5 @@ in
   packages = [
     llmAgents.ccusage
     agentop
-  ]
-  ++ llmClients;
+  ];
 }

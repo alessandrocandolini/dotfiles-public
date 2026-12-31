@@ -13,24 +13,27 @@ let
     };
   };
 
+  hls = pkgs.haskell-language-server.override {
+    haskell = pkgs.haskell // {
+      packages = pkgs.haskell.packages // {
+        ghc9124 = hlsGhc9124;
+      };
+    };
+    supportedGhcVersions = [
+      "9124"
+      "9103"
+    ];
+  };
 in
 {
+  inherit hls;
+
   packages = with pkgs; [
     pkgs.haskell.compiler.ghc9124
     (lib.lowPrio pkgs.haskell.compiler.ghc9103)
     stack
     cabal-install
-    (haskell-language-server.override {
-      haskell = pkgs.haskell // {
-        packages = pkgs.haskell.packages // {
-          ghc9124 = hlsGhc9124;
-        };
-      };
-      supportedGhcVersions = [
-        "9124"
-        "9103"
-      ];
-    })
+    hls
     haskellPackages.eventlog2html.bin
     haskellPackages.fast-tags
     (haskellPackages.hoogleWithPackages (p: [

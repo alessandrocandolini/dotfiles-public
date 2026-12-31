@@ -21,16 +21,11 @@ in
 
   home-manager.users.${username} = {
     imports = [
-      (home (
-        deps
-        // {
-          jdk = pkgs.mkJdkWithCertificates deps.jdk;
-          llmClients = [ deps.llmAgents.claude-code ];
-        }
-      ))
+      (home (deps // { jdk = pkgs.mkJdkWithCertificates deps.jdk; }))
     ];
 
     home.packages = with pkgs; [
+      deps.llmAgents.claude-code
       kubectl
       k9s
       spacectl

@@ -23,9 +23,9 @@
 
 ## Nix toolchains
 
-- Give each toolchain its own `nix-darwin/toolchains/<name>.nix` file and import it explicitly in `toolchains/default.nix`. Each Reader declares the dependencies it uses and returns `packages` and optional `env`. `compose` combines Readers and rejects conflicting session variables. `local` scopes a dependency change to one Reader.
-- `nix-darwin/home.nix` selects the toolchains installed on both Macs. `nix-darwin/shells.nix` exposes shells independently. To keep a toolchain shell-only, leave it out of `development` in `home.nix` and retain its shell.
-- `dependenciesFor` in `nix-darwin/flake.nix` supplies the pinned packages. Hosts select their LLM clients and only `alternative-mac` decorates the JDK. JVM tools consume the same `jdk` dependency. The Java Reader installs it and exports `JAVA_HOME`.
+- Give each toolchain its own `nix-darwin/toolchains/<name>.nix` file and import it explicitly with `deps` in `toolchains/default.nix`. Select a whole package list such as `tools.scala.packages` or individual tools such as `tools.scala.metals` and `tools.haskell.hls`.
+- `nix-darwin/home.nix` selects the packages installed on both Macs. `nix-darwin/shells.nix` defines each shell independently. Combine package lists with `++` and include environment variables explicitly where needed.
+- `dependenciesFor` in `nix-darwin/flake.nix` supplies the pinned packages. Each host selects its own LLM client in `home.packages`. Only `alternative-mac` decorates the JDK. Java and Scala share the injected `jdk`, and `tools.java.env` supplies `JAVA_HOME`.
 - `lsp` groups Bash, Nix, Lua and LaTeX tooling. Python stays shell-only with Basedpyright and Ruff.
 - Use `nix develop ./nix-darwin#<name>` for `java`, `scala`, `haskell`, `rust`, `lsp`, `python` or `llm`. To test untracked files without staging, use `nix develop --ignore-environment "path:$PWD/nix-darwin#<name>"`.
 

@@ -7,19 +7,7 @@ deps:
 
 let
   inherit (deps) pkgs;
-  toolchains = import ./toolchains;
-
-  development =
-    with toolchains;
-    compose [
-      java
-      scala
-      haskell
-      rust
-      lsp
-      llm
-    ];
-  tools = development deps;
+  tools = import ./toolchains deps;
 
   cli = with pkgs; [
     jq
@@ -56,11 +44,19 @@ in
 {
   home.stateVersion = "25.05";
 
-  home.packages = cli ++ nvim ++ tools.packages;
+  home.packages =
+    cli
+    ++ nvim
+    ++ tools.java.packages
+    ++ tools.scala.packages
+    ++ tools.haskell.packages
+    ++ tools.rust.packages
+    ++ tools.lsp.packages
+    ++ tools.llm.packages;
 
   programs.bash.enable = false;
   home.file.".git-completion.bash".source = "${pkgs.git}/share/bash-completion/completions/git";
-  home.sessionVariables = tools.env // {
+  home.sessionVariables = tools.java.env // {
     PKG_CONFIG_PATH = "${
       lib.makeSearchPathOutput "dev" "share/pkgconfig" [ pkgs.zlib ]
     }:$PKG_CONFIG_PATH";

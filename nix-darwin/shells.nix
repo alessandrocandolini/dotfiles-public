@@ -1,37 +1,39 @@
 deps:
 
 let
-  toolchains = import ./toolchains;
-  mkShell =
-    reader:
-    let
-      tools = reader deps;
-    in
-    deps.pkgs.mkShell {
-      inherit (tools) packages;
-      env = tools.env or { };
-    };
+  inherit (deps) pkgs;
+  tools = import ./toolchains deps;
 in
-builtins.mapAttrs (_: mkShell) {
-  inherit (toolchains)
-    java
-    haskell
-    rust
-    lsp
-    python
-    ;
-  scala = toolchains.compose [
-    toolchains.java
-    toolchains.scala
-  ];
-  llm = toolchains.local (
-    d:
-    d
-    // {
-      llmClients = [
-        d.llmAgents.codex
-        d.llmAgents.claude-code
-      ];
-    }
-  ) toolchains.llm;
+{
+  java = pkgs.mkShell {
+    inherit (tools.java) packages env;
+  };
+
+  scala = pkgs.mkShell {
+    packages = tools.java.packages ++ tools.scala.packages;
+    inherit (tools.java) env;
+  };
+
+  haskell = pkgs.mkShell {
+    inherit (tools.haskell) packages;
+  };
+
+  rust = pkgs.mkShell {
+    inherit (tools.rust) packages;
+  };
+
+  lsp = pkgs.mkShell {
+    inherit (tools.lsp) packages;
+  };
+
+  python = pkgs.mkShell {
+    inherit (tools.python) packages;
+  };
+
+  llm = pkgs.mkShell {
+    packages = tools.llm.packages ++ [
+      deps.llmAgents.codex
+      deps.llmAgents.claude-code
+    ];
+  };
 }

@@ -11,10 +11,11 @@ let
 in
 {
   home-manager.users.${username} = {
-    imports = [
-      (home (deps // { llmClients = [ deps.llmAgents.codex ]; }))
-    ];
+    imports = [ (home deps) ];
 
-    home.packages = [ pkgs._1password-cli ];
+    home.packages = [
+      deps.llmAgents.codex
+      pkgs._1password-cli
+    ];
   };
 }
