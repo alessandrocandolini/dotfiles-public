@@ -15,6 +15,10 @@ function M.setup()
     vim.diagnostic.setqflist({ open = true })
   end, { silent = true, desc = "Diagnostics: workspace errors + warnings (quickfix)" })
 
+  vim.keymap.set('n', '<leader>dl', function()
+    vim.diagnostic.setloclist({ open = true })
+  end, { silent = true, desc = "Diagnostics: current buffer (location list)" })
+
   vim.diagnostic.config({
     severity_sort = true,
     virtual_text = false,
