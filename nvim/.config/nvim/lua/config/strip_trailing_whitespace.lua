@@ -5,8 +5,10 @@ local M = {}
 -- on both :edit! and autoread
 function M.setup()
   vim.api.nvim_create_autocmd("BufReadPost", {
-    callback = function()
-      vim.b.stw_root = nil
+    callback = function(ev)
+      -- Refreshing a location or quickfix list fires BufReadPost without detaching the listener.
+      if vim.bo[ev.buf].buftype == "quickfix" then return end
+      vim.b[ev.buf].stw_root = nil
     end,
   })
 
