@@ -40,3 +40,27 @@ describe('trailing whitespace on save', function()
     end)
   end)
 end)
+
+describe('trailing whitespace listener in list buffers', function()
+  after_each(function()
+    vim.cmd('lclose')
+    vim.cmd('cclose')
+  end)
+
+  for _, list in ipairs({
+    { name = 'location list', prefix = 'l' },
+    { name = 'quickfix list', prefix = 'c' },
+  }) do
+    it('allows refreshing an open ' .. list.name, function()
+      local source = vim.api.nvim_get_current_win()
+      vim.cmd(list.prefix .. "getexpr 'example.hs:1: first'")
+      vim.cmd(list.prefix .. 'open')
+      local buf = vim.api.nvim_get_current_buf()
+      vim.api.nvim_set_current_win(source)
+
+      -- Filling the list fires BufReadPost while its change listener is still attached.
+      vim.cmd(list.prefix .. "getexpr 'example.hs:2: updated'")
+      assert.matches('updated', vim.api.nvim_buf_get_lines(buf, 0, 1, false)[1])
+    end)
+  end
+end)
